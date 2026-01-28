@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gym Routine Generator</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .container { max-width: 800px; margin: auto; }
+        select, input, button { margin: 10px 0; padding: 8px; }
+        .sports-list { max-height: 300px; overflow-y: auto; border: 1px solid #ccc; padding: 10px; }
+        .sport-item { display: flex; align-items: center; margin: 5px 0; }
+        .routine { margin-top: 20px; padding: 10px; background: #f0f0f0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Gym Routine Generator</h1>
+        <p>Select your age and sports to get a balanced routine.</p>
+        
+        <label for="age">Age:</label>
+        <select id="age">
+            <option value="">Select Age</option>
+            <!-- Ages 10 to 50 -->
+            <script>
+                for (let i = 10; i <= 50; i++) {
+                    document.write(`<option value="${i}">${i}</option>`);
+                }
+            </script>
+        </select>
+        
+        <label for="search">Search Sports:</label>
+        <input type="text" id="search" placeholder="Type to search...">
+        
+        <div class="sports-list" id="sports-list">
+            <!-- Sports list will be populated by JS -->
+        </div>
+        
+        <button id="generate">Generate Routine</button>
+        
+        <div class="routine" id="routine" style="display: none;">
+            <h2>Your Routine</h2>
+            <div id="routine-content"></div>
+        </div>
+    </div>
+
+    <script>
+        // List of sports (alphabetical, subset for demo)
+        const sports = [
+            "American Football", "Archery", "Badminton", "Baseball", "Basketball", "Boxing", "Canoeing", "Chess", "Cricket", "Cycling", "Diving", "Fencing", "Field Hockey", "Figure Skating", "Football (Soccer)", "Golf", "Gymnastics", "Handball", "Ice Hockey", "Judo", "Karate", "Lacrosse", "Martial Arts", "Motor Racing", "Polo", "Rugby", "Sailing", "Shooting", "Skateboarding", "Skiing", "Snowboarding", "Squash", "Surfing", "Swimming", "Table Tennis", "Tennis", "Track and Field", "Volleyball", "Water Polo", "Weightlifting", "Wrestling"
+        ].sort(); // Alphabetical
+
+        const sportsList = document.getElementById('sports-list');
+        const searchInput = document.getElementById('search');
+        const generateBtn = document.getElementById('generate');
+        const routineDiv = document.getElementById('routine');
+        const routineContent = document.getElementById('routine-content');
+        const ageSelect = document.getElementById('age');
+
+        // Populate sports list
+        function renderSports(filter = '') {
+            sportsList.innerHTML = '';
+            sports.filter(sport => sport.toLowerCase().includes(filter.toLowerCase())).forEach(sport => {
+                const div = document.createElement('div');
+                div.className = 'sport-item';
+                div.innerHTML = `
+                    <input type="checkbox" id="${sport}" value="${sport}">
+                    <label for="${sport}">${sport}</label>
+                `;
+                sportsList.appendChild(div);
+            });
+        }
+        renderSports();
+
+        // Search functionality
+        searchInput.addEventListener('input', () => renderSports(searchInput.value));
+
+        // Generate routine
+        generateBtn.addEventListener('click', () => {
+            const age = parseInt(ageSelect.value);
+            if (!age) return alert('Please select an age.');
+            
+            const selectedSports = Array.from(document.querySelectorAll('#sports-list input:checked')).map(cb => cb.value);
+            if (selectedSports.length === 0) return alert('Please select at least one sport.');
+            
+            let routine = generateRoutine(age, selectedSports);
+            routineContent.innerHTML = routine;
+            routineDiv.style.display = 'block';
+        });
+
+        // Routine generation logic
+        function generateRoutine(age, sports) {
+            let exercises = [];
+            
+            // Base exercises by age group
+            if (age < 18) {
+                exercises = ['Bodyweight Squats (3x10)', 'Push-ups (3x8)', 'Planks (3x20s)', 'Jumping Jacks (3x20)', 'Light Dumbbell Rows (3x10)'];
+            } else if (age < 30) {
+                exercises = ['Squats (3x12)', 'Bench Press (3x10)', 'Deadlifts (3x8)', 'Pull-ups (3x6)', 'Cardio: Running (20 min)'];
+            } else if (age < 40) {
+                exercises = ['Goblet Squats (3x10)', 'Incline Press (3x10)', 'Romanian Deadlifts (3x8)', 'Lat Pulldowns (3x10)', 'Elliptical (20 min)'];
+            } else {
+                exercises = ['Chair Squats (3x12)', 'Seated Dumbbell Press (3x10)', 'Light Deadlifts (3x8)', 'Assisted Pull-ups (3x6)', 'Walking (30 min)'];
+            }
+            
+            // Balance for sports (avoid overuse)
+            const legSports = ['Football (Soccer)', 'Basketball', 'Running', 'Cycling'];
+            const upperSports = ['Tennis', 'Baseball', 'Swimming', 'Boxing'];
+            
+            if (sports.some(s => legSports.includes(s))) {
+                exercises = exercises.filter(e => !e.includes('Squats') && !e.includes('Deadlifts'));
+                exercises.push('Core Work: Russian Twists (3x15)');
+            }
+            if (sports.some(s => upperSports.includes(s))) {
+                exercises = exercises.filter(e => !e.includes('Press') && !e.includes('Pull'));
+                exercises.push('Lower Body Focus: Lunges (3x10)');
+            }
+            
+            return `<ul>${exercises.map(e => `<li>${e}</li>`).join('')}</ul><p>Rest 60-90s between sets. Consult a doctor before starting.</p>`;
+        }
+    </script>
+</body>
+</html>
